@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UNAPEC Asistente Virtual</title>
+<meta name="claude:search" content="Chatbot de asistencia para la universidad UNAPEC de República Dominicana. La persona escribe o toca opciones para consultar admisión, requisitos, inscripción, costos, pagos, oferta académica y contacto, o pasar con una persona. Incluye un panel con oportunidades de mejora de procesos. Parecido a un asistente de atención al estudiante.">
+<style>
+:root{--bg:#f6f6f7;--card:#fff;--ink:#1d1d1f;--mut:#6b6b73;--red:#cc0009;--redink:#fff;--bot:#fff;--usr:#cc0009;--line:#e4e4e8;--chip:#fdecec;--chipink:#a00007;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121214;--card:#1c1c1f;--ink:#f1f1f3;--mut:#9a9aa3;--bot:#26262a;--line:#33333a;--chip:#3a1517;--chipink:#ff9ea2}}
+:root[data-theme="dark"]{--bg:#121214;--card:#1c1c1f;--ink:#f1f1f3;--mut:#9a9aa3;--bot:#26262a;--line:#33333a;--chip:#3a1517;--chipink:#ff9ea2}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{max-width:760px;height:100%;margin:0 auto;display:flex;flex-direction:column;background:var(--card);border-inline:1px solid var(--line)}
+header{background:var(--red);color:var(--redink);padding:12px 16px;display:flex;align-items:center;gap:12px}
+.av{width:38px;height:38px;border-radius:50%;background:#fff;color:var(--red);display:grid;place-items:center;font-weight:800}
+header h1{font-size:16px;margin:0}header small{opacity:.9}
+.tabs{margin-left:auto;display:flex;gap:6px}
+.tabs button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+.tabs button.on{background:#fff;color:var(--red);font-weight:600}
+#chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.m{max-width:85%;padding:10px 13px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
+.b{background:var(--bot);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.u{background:var(--usr);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.m a{color:var(--red);font-weight:600}.u a{color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .m a{color:#ff8a90}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start;max-width:92%}
+.chips button{background:var(--chip);color:var(--chipink);border:1px solid var(--chipink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.human{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important}
+form.in{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--card)}
+form.in input{flex:1;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+form.in button{background:var(--red);color:#fff;border:0;border-radius:10px;padding:0 18px;font:inherit;font-weight:600;cursor:pointer}
+#imp{display:none;flex:1;overflow-y:auto;padding:16px;background:var(--bg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 4px;font-size:15px}.card p{margin:0;color:var(--mut);font-size:14px}
+.tag{display:inline-block;font-size:11px;background:var(--chip);color:var(--chipink);border-radius:6px;padding:1px 7px;margin-top:8px}
+.stat{display:flex;gap:10px;margin-bottom:12px}.stat div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px;color:var(--red)}.stat span{font-size:12px;color:var(--mut)}
+#log{font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="av">U</div><div><h1>Asistente UNAPEC</h1><small>Universidad APEC · Respuestas al instante</small></div>
+<div class="tabs"><button id="t1" class="on">Chat</button><button id="t2">Mejoras</button></div></header>
+
+<div id="chat" aria-live="polite"></div>
+<form class="in" id="f"><input id="q" autocomplete="off" placeholder="Escribe tu pregunta (ej. ¿cómo me inscribo?)"><button>Enviar</button></form>
+
+<div id="imp">
+<div class="stat"><div><b id="sq">0</b><span>Consultas</span></div><div><b id="sr">0</b><span>Resueltas</span></div><div><b id="sh">0</b><span>A persona</span></div></div>
+<div class="card"><h3>Preguntas sin respuesta</h3><p id="log">Aún no hay. Aquí se acumulan las consultas que el bot no entendió, para mejorar su base de conocimiento.</p></div>
+<div class="card"><h3>1. Admisión: pre-evaluación 24/7</h3><p>El bot guía al aspirante, le muestra requisitos y lo lleva a la solicitud en línea sin esperar horario de oficina. Una lista de documentos personalizada evita visitas innecesarias.</p><span class="tag">Admisión</span></div>
+<div class="card"><h3>2. Selección de carrera asistida</h3><p>Un mini test de intereses orienta hacia áreas de la oferta académica y recomienda hablar con un asesor cuando hay dudas.</p><span class="tag">Selección</span></div>
+<div class="card"><h3>3. Inscripción: recordatorios y pasos</h3><p>Guía de selección de materias y avisos de fechas clave por WhatsApp o correo, para reducir consultas repetidas y errores de proceso.</p><span class="tag">Inscripción</span></div>
+<div class="card"><h3>4. Pagos y costos transparentes</h3><p>Respuestas inmediatas sobre costos por cuatrimestre y acceso directo a la plataforma de pagos. Futuro: consulta de estado de cuenta con autenticación.</p><span class="tag">Finanzas</span></div>
+<div class="card"><h3>5. Traspaso a humano con contexto</h3><p>Cuando el bot no puede resolver, deriva a WhatsApp o teléfono. En producción, se enviaría el resumen de la conversación al agente.</p><span class="tag">Servicio</span></div>
+<div class="card"><h3>6. Analítica continua</h3><p>Los temas más consultados y las preguntas no resueltas muestran qué procesos confunden más y dónde simplificar el sitio o los formularios.</p><span class="tag">Datos</span></div>
+</div>
+</div>
+<script>
+var L={wa:"https://wa.link/uagyv9",adm:"https://admisiondigital.unapec.edu.do/",req:"https://admisiones.unapec.edu.do/requisitosadmision",admp:"https://admisiones.unapec.edu.do/",cost:"https://unapec.edu.do/costos/",cuat:"https://unapec.do/costo-cuatrimestre",pag:"https://pagos.unapec.edu.do",grado:"https://unapec.edu.do/academia/programas-de-grado/",pos:"https://unapec.edu.do/academia/programas-de-posgrado/",onl:"https://online.unapec.edu.do/",est:"https://estudiantil.unapec.edu.do/",faq:"https://preguntas.unapec.edu.do/",fun:"http://www.fundapec.edu.do/",aula:"https://landing.unapec.edu.do/canvas/",bib:"https://biblioteca.unapec.edu.do/",dir:"https://unapec.edu.do/directorio/",map:"https://unapec.edu.do/media/7772/mapa-campus-unapec.pdf",idi:"https://unapec.edu.do/academia/escuela-de-idiomas/",con:"https://conecta.unapec.edu.do/",int:"https://internacional.unapec.edu.do/"};
+function a(u,t){return '<a href="'+u+'" target="_blank" rel="noopener">'+t+'</a>'}
+var H=["Admisión","Inscripción","Costos y pagos","Oferta académica","Hablar con una persona"];
+var I=[
+{k:["hola","buenas","buenos dias","buenas tardes","saludos"],r:"¡Hola! 👋 Soy el asistente virtual de UNAPEC. ¿En qué te puedo ayudar?",c:H},
+{k:["admision","admitir","aplicar","solicitar","aspirante","ingresar","nuevo ingreso"],r:"Proceso de admisión:\n1. Revisa los requisitos: "+a(L.req,"requisitos de admisión")+"\n2. Completa la solicitud en línea: "+a(L.adm,"admisión digital")+"\n3. Sigue las indicaciones que recibas para validar tus documentos.\n\nMás detalles en "+a(L.admp,"Admisiones")+".",c:["Requisitos","Costos y pagos","Elegir carrera","Hablar con una persona"]},
+{k:["requisito","documento","papeles","que necesito"],r:"Los requisitos y documentos vigentes cambian según el tipo de ingreso, por eso conviene consultarlos en la fuente oficial: "+a(L.req,"requisitos de admisión")+". Si tienes un caso especial (transferencia, extranjero), puedo pasarte con una persona.",c:["Admisión","Hablar con una persona"]},
+{k:["inscri","matricul","seleccion de materia","seleccionar materia","materias","asignatura","pensum"],r:"La inscripción y la selección de materias de estudiantes activos se gestionan desde el "+a(L.est,"portal de Estudiantes")+". Si eres de nuevo ingreso, primero completa la "+a(L.adm,"admisión en línea")+". ¿Tienes un problema con tu usuario o con una materia? Puedo derivarte con una persona.",c:["Costos y pagos","Hablar con una persona"]},
+{k:["costo","precio","cuanto cuesta","credito","cuatrimestre","mensualidad"],r:"Consulta los valores actualizados aquí:\n• "+a(L.cost,"Costos")+"\n• "+a(L.cuat,"Costo por cuatrimestre")+"\n\nTambién puedes revisar opciones de apoyo financiero en "+a(L.fun,"FUNDAPEC")+".",c:["Pagos","Becas y apoyo","Hablar con una persona"]},
+{k:["pago","pagar","factura","recibo","estado de cuenta"],r:"Puedes pagar en la "+a(L.pag,"Plataforma de Pagos")+". Para dudas sobre tu estado de cuenta, te puedo conectar con una persona.",c:["Hablar con una persona","Costos y pagos"]},
+{k:["beca","ayuda financiera","apoyo","fundapec","financiamiento"],r:"UNAPEC se relaciona con FUNDAPEC para apoyo educativo. Revisa los programas y condiciones en "+a(L.fun,"fundapec.edu.do")+".",c:["Costos y pagos","Hablar con una persona"]},
+{k:["carrera","oferta","programa","licenciatura","ingenieria","grado","que estudiar","estudiar"],r:"Puedes explorar todos los programas de "+a(L.grado,"grado")+" y de "+a(L.pos,"posgrado")+". También hay opciones "+a(L.onl,"online")+". ¿Quieres que te ayude a elegir según tus intereses?",c:["Elegir carrera","Posgrado","Idiomas"]},
+{k:["posgrado","maestria","postgrado","especialidad"],r:"La oferta de posgrado está en "+a(L.pos,"Programas de posgrado")+", y las maestrías en línea en "+a(L.onl,"UNAPEC Online")+".",c:["Admisión","Hablar con una persona"]},
+{k:["idioma","ingles","frances"],r:"La Escuela de Idiomas tiene su información en "+a(L.idi,"esta página")+".",c:["Oferta académica"]},
+{k:["aula virtual","canvas","plataforma virtual"],r:"Accede al aula virtual aquí: "+a(L.aula,"Canvas UNAPEC")+".",c:["Inscripción"]},
+{k:["biblioteca","libro"],r:"La biblioteca está en "+a(L.bib,"biblioteca.unapec.edu.do")+".",c:["Oferta académica"]},
+{k:["empleo","trabajo","pasantia","colocacion"],r:"El programa de colocación laboral es "+a(L.con,"Conecta")+".",c:["Oferta académica"]},
+{k:["internacional","intercambio","movilidad"],r:"Revisa programas y oportunidades en "+a(L.int,"Internacionalización")+".",c:["Oferta académica"]},
+{k:["donde","ubicacion","direccion","campus","mapa","llegar"],r:"Estamos en Av. Máximo Gómez #72, Santo Domingo. Mapa del campus: "+a(L.map,"descargar PDF")+".",c:["Hablar con una persona"]},
+{k:["telefono","contacto","correo","directorio","horario"],r:"Teléfono: (809) 686-0021. También tienes el "+a(L.dir,"directorio institucional")+" y las "+a(L.faq,"preguntas frecuentes")+".",c:["Hablar con una persona"]},
+{k:["gracias","ok","listo","perfecto"],r:"¡Con gusto! Si necesitas algo más, aquí estoy. 😊",c:H}
+];
+var chat=document.getElementById("chat"),st={q:0,r:0,h:0,u:[]};
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function add(c,h){var d=document.createElement("div");d.className="m "+c;d.innerHTML=h;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+function chips(list){var d=document.createElement("div");d.className="chips";list.forEach(function(t){var b=document.createElement("button");b.textContent=t;if(t==="Hablar con una persona")b.className="human";b.onclick=function(){d.remove();send(t)};d.appendChild(b)});chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+function stats(){sq.textContent=st.q;sr.textContent=st.r;sh.textContent=st.h;if(st.u.length)log.innerHTML="• "+st.u.map(function(x){return x.replace(/</g,"&lt;")}).join("<br>• ")}
+function human(){st.h++;return "Te paso con una persona del equipo de UNAPEC:\n• "+a(L.wa,"Escribir por WhatsApp")+"\n• Teléfono: (809) 686-0021\n\nResumen para el agente: "+(st.last||"consulta general")+"."}
+function career(step){}
+var cq=0,areas={"Números y negocios":"administración, contabilidad, mercadeo o logística","Tecnología e ingeniería":"ingenierías y carreras tecnológicas","Comunicar y crear":"comunicación, publicidad y diseño","Leyes y sociedad":"derecho y carreras de ciencias sociales"};
+function reply(t){
+ var n=norm(t);st.q++;st.last=t;
+ if(n.indexOf("persona")>-1||n.indexOf("humano")>-1||n.indexOf("agente")>-1||n.indexOf("asesor")>-1){add("b",human());chips(["Admisión","Costos y pagos"]);stats();return}
+ if(n.indexOf("elegir carrera")>-1||n.indexOf("orient")>-1){cq=1;st.r++;add("b","¿Qué te gusta más hacer?");chips(Object.keys(areas));stats();return}
+ if(areas[t]){cq=0;st.r++;add("b","Por tus intereses, podrías explorar "+areas[t]+". Revisa la lista completa y compara en "+a(L.grado,"Programas de grado")+". Un asesor también puede orientarte.");chips(["Admisión","Hablar con una persona"]);stats();return}
+ if(n.indexOf("requisitos")===0&&n.length<11)n="requisito";
+ var best=null,sc=0;I.forEach(function(i){var s=0;i.k.forEach(function(k){if(n.indexOf(k)>-1)s+=k.length});if(s>sc){sc=s;best=i}});
+ if(best){st.r++;add("b",best.r);chips(best.c)}
+ else{st.u.push(t);add("b","No estoy seguro de haber entendido. Puedes reformular, revisar las "+a(L.faq,"preguntas frecuentes")+" o hablar con una persona.");chips(["Hablar con una persona","Admisión","Costos y pagos"])}
+ stats()}
+function send(t){add("u",t.replace(/</g,"&lt;"));setTimeout(function(){reply(t)},350)}
+f.onsubmit=function(e){e.preventDefault();var v=q.value.trim();if(!v)return;q.value="";send(v)};
+t1.onclick=function(){chat.style.display="flex";f.style.display="flex";imp.style.display="none";t1.className="on";t2.className=""};
+t2.onclick=function(){chat.style.display="none";f.style.display="none";imp.style.display="block";t2.className="on";t1.className=""};
+add("b","¡Bienvenido a UNAPEC! 🎓 Soy tu asistente virtual. Puedo orientarte sobre admisión, inscripción, costos, pagos y oferta académica, o pasarte con una persona.");chips(H);
+</script>
+</body>
+</html>
